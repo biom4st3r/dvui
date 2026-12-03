@@ -821,8 +821,10 @@ pub fn buildBackend(
                 raylib_backend_mod.linkLibrary(ray.artifact("raylib"));
                 raylib_translate_c.addIncludePath(ray.artifact("raylib").getEmittedIncludeTree());
 
-                // This is to support variable framerate
-                raylib_translate_c.addIncludePath(ray.path("src/external/glfw/include/GLFW"));
+                if (target.result.os.tag == .emscripten) {
+                    const emsdk = b.lazyDependency("emsdk", .{}) orelse return;
+                    raylib_translate_c.addSystemIncludePath(emsdk.path("upstream/emscripten/cache/sysroot/include"));
+                }
             }
 
             const dvui_raylib = addDvuiModule("dvui_raylib", dvui_opts);
